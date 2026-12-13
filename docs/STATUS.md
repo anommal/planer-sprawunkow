@@ -6,7 +6,7 @@ Bieżący etap: 1
 |---|---|---|---|---|
 | 1.1 | Plan etapu 1 | Opus 5.5 | tak | zrobione 2026-12-13 |
 | 1.2 | Szkielet projektu, rules.json, testy niedziel handlowych | Opus 5.5 | nie | zrobione 2026-12-13 |
-| 1.3 | Skrypt pomiarowy Google + OSM | Opus 5.5 | tak: klucz API | do zrobienia |
+| 1.3 | Skrypt pomiarowy Google + OSM | Opus 5.5 | tak: klucz API | czeka na checkpoint |
 | 1.4 | Pomiar i plik do weryfikacji | Opus 5.5 | tak: weryfikacja | do zrobienia |
 | 1.5 | Potok GTFS: GitHub Actions + Pages | Opus 5.5 | tak: ustawienia GitHub | do zrobienia |
 | 1.6 | Raport bramki 1 | Opus 5.5 | tak: BRAMKA 1 | do zrobienia |
@@ -32,3 +32,4 @@ Bieżący etap: 1
 (Claude dopisuje tu datę i jedno zdanie po każdym zadaniu)
 - 2026-12-13 — 1.1: plan etapu 1 w docs/PLAN-ETAP-1.md zaakceptowany; próbka 53 miejsc, pomiar w grudniu, commity z adresem GitHub noreply.
 - 2026-12-13 — 1.2: szkielet TS + Vitest, rules.json v2026-12-13.1 i moduł typów dni; 28 testów zielonych, listy niedziel handlowych 2026 i 2027 zgodne z regułą.
+- 2026-12-13 — 1.3: skrypt `npm run measure` (Google Places + Overpass, plik do weryfikacji, limit 150 zapytań, klucz tylko w nagłówku); 52 testy zielone; czeka na klucz API i próbę na 3 miejscach.

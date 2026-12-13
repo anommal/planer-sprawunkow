@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["src", "test", "rules"]
+  "include": ["src", "test", "rules", "tools"]
 }
