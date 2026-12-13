@@ -1,0 +1,47 @@
+{
+  "version": "2026-12-13.1",
+  "holidays": {
+    "fixed": [
+      { "date": "01-01", "name": "Nowy Rok" },
+      { "date": "01-06", "name": "Święto Trzech Króli" },
+      { "date": "05-01", "name": "Święto Pracy" },
+      { "date": "05-03", "name": "Święto Konstytucji 3 Maja" },
+      { "date": "08-15", "name": "Wniebowzięcie Najświętszej Maryi Panny" },
+      { "date": "11-01", "name": "Wszystkich Świętych" },
+      { "date": "11-11", "name": "Narodowe Święto Niepodległości" },
+      { "date": "12-24", "name": "Wigilia Bożego Narodzenia", "fromYear": 2025 },
+      { "date": "12-25", "name": "Boże Narodzenie (pierwszy dzień)" },
+      { "date": "12-26", "name": "Boże Narodzenie (drugi dzień)" }
+    ],
+    "movable": [
+      { "daysAfterEaster": 0, "name": "Wielkanoc" },
+      { "daysAfterEaster": 1, "name": "Poniedziałek Wielkanocny" },
+      { "daysAfterEaster": 49, "name": "Zielone Świątki" },
+      { "daysAfterEaster": 60, "name": "Boże Ciało" }
+    ]
+  },
+  "tradingSundays": {
+    "rules": [
+      { "kind": "lastSundayOfMonth", "months": [1, 4, 6, 8] },
+      { "kind": "sundayBeforeEaster" },
+      { "kind": "sundaysBeforeChristmas", "count": 3 }
+    ],
+    "expected": {
+      "2026": ["2026-01-25", "2026-03-29", "2026-04-26", "2026-06-28", "2026-08-30", "2026-12-06", "2026-12-13", "2026-12-20"],
+      "2027": ["2027-01-31", "2027-03-21", "2027-04-25", "2027-06-27", "2027-08-29", "2027-12-05", "2027-12-12", "2027-12-19"]
+    }
+  },
+  "sundayTradingBan": {
+    "appliesToOsm": ["shop=*"],
+    "exemptOsm": [
+      "shop=bakery",
+      "shop=pastry",
+      "shop=florist",
+      "shop=newsagent",
+      "shop=kiosk",
+      "shop=tobacco",
+      "shop=ticket"
+    ],
+    "note": "Wstępna lista wyjątków ustawowych do potwierdzenia. Apteki (amenity=pharmacy), stacje paliw (amenity=fuel) i poczty (amenity=post_office) nie są w OSM sklepami shop=*, więc zakaz ich nie obejmuje."
+  }
+}
