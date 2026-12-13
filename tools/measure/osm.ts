@@ -37,6 +37,12 @@ export function distanceM(a: Point, b: Point): number {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+/** Słowa, które nie odróżniają miejsc: nazwy miejscowości i spójniki (po usunięciu polskich znaków). */
+const STOP_TOKENS = new Set(['warszawa', 'warszawy', 'warszawie', 'mysiadlo', 'piaseczno', 'na', 'w', 'we', 'im', 'i', 'k']);
+
+/** Minimalne podobieństwo nazw, poniżej którego obiekt nie jest kandydatem. */
+export const MIN_NAME_SIMILARITY = 0.5;
+
 export function nameTokens(name: string): Set<string> {
   const plain = name
     .toLowerCase()
@@ -44,7 +50,7 @@ export function nameTokens(name: string): Set<string> {
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ');
-  return new Set(plain.split(' ').filter((t) => t.length > 1));
+  return new Set(plain.split(' ').filter((t) => t.length > 1 && !STOP_TOKENS.has(t)));
 }
 
 /** Podobieństwo nazw 0–1: część wspólna tokenów względem krótszej nazwy. */
@@ -65,20 +71,46 @@ export interface OsmMatch {
   openingHours: string | undefined;
 }
 
+/**
+ * Maksymalna odległość środka obiektu od punktu z Google. Overpass już wybrał obiekty, których obrys
+ * leży w promieniu MATCH_RADIUS_M; środek dużego budynku (centrum handlowe) bywa dalej.
+ */
+export const MAX_CENTER_DISTANCE_M = 300;
+
+/** Infrastruktura, która często nosi nazwę miejsca, ale ma własne godziny (np. wypożyczalnia rowerów „Westfield Mokotów” 24/7). */
+const INFRA_AMENITIES = new Set([
+  'atm',
+  'bench',
+  'bicycle_parking',
+  'bicycle_rental',
+  'car_sharing',
+  'charging_station',
+  'parking',
+  'parking_entrance',
+  'taxi',
+  'vending_machine',
+  'waste_basket',
+]);
+
 /** Najlepszy kandydat: podobna nazwa (do dowolnej z podanych) i mała odległość. null, gdy brak wspólnych słów w nazwie. */
-export function matchOsm(names: string[], at: Point, elements: OsmElement[], radius = MATCH_RADIUS_M): OsmMatch | null {
+export function matchOsm(names: string[], at: Point, elements: OsmElement[]): OsmMatch | null {
   let best: OsmMatch | null = null;
   let bestScore = -Infinity;
   for (const el of elements) {
-    const name = el.tags?.name;
+    const tags = el.tags ?? {};
+    const name = tags.name;
     const pos = el.center ?? (el.lat !== undefined && el.lon !== undefined ? { lat: el.lat, lon: el.lon } : undefined);
-    if (!name || !pos) continue;
+    if (!name || !pos || tags.type === 'route' || tags.highway) continue;
     const d = distanceM(at, pos);
-    if (d > radius) continue;
+    if (d > MAX_CENTER_DISTANCE_M) continue;
     const sim = Math.max(...names.map((n) => nameSimilarity(n, name)));
-    if (sim === 0) continue;
+    if (sim < MIN_NAME_SIMILARITY) continue;
     // Obiekt z godzinami wygrywa remis z obiektem bez godzin (np. budynek o tej samej nazwie).
-    const score = sim - d / 150 + (el.tags?.opening_hours ? 0.05 : 0);
+    const score =
+      sim -
+      d / 300 +
+      (tags.opening_hours ? 0.05 : 0) -
+      (tags.amenity && INFRA_AMENITIES.has(tags.amenity) ? 0.5 : 0);
     if (score > bestScore) {
       bestScore = score;
       best = { element: el, name, distanceM: Math.round(d), similarity: sim, openingHours: el.tags?.opening_hours };

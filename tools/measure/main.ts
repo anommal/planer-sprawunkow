@@ -35,6 +35,23 @@ function writeJsonAtomic(path: string, data: unknown): void {
   renameSync(`${path}.tmp`, path);
 }
 
+/** Overpass bywa przeciążony (HTTP 429, 502, 504): do 3 prób z przerwą 10 s i 30 s. */
+async function fetchOverpass(query: string): Promise<OsmElement[]> {
+  const delays = [10_000, 30_000];
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(OVERPASS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': USER_AGENT },
+      body: new URLSearchParams({ data: query }).toString(),
+    });
+    if (res.ok) return ((await res.json()) as { elements: OsmElement[] }).elements;
+    const delay = delays[attempt];
+    if (![429, 502, 503, 504].includes(res.status) || delay === undefined) throw new Error(`Overpass: HTTP ${res.status}`);
+    console.log(`Overpass: HTTP ${res.status}, ponawiam za ${delay / 1000} s…`);
+    await new Promise((r) => setTimeout(r, delay));
+  }
+}
+
 async function main(): Promise<void> {
   assertWarsawTimezone();
   const { values } = parseArgs({
@@ -102,13 +119,7 @@ async function main(): Promise<void> {
   if (located.length) {
     const points = located.map((p) => ({ lat: p.google.place!.location!.latitude, lon: p.google.place!.location!.longitude }));
     try {
-      const res = await fetch(OVERPASS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': USER_AGENT },
-        body: new URLSearchParams({ data: overpassQuery(points) }).toString(),
-      });
-      if (!res.ok) throw new Error(`Overpass: HTTP ${res.status}`);
-      const elements = ((await res.json()) as { elements: OsmElement[] }).elements;
+      const elements = await fetchOverpass(overpassQuery(points));
       located.forEach((p, i) => {
         const names = [p.input.nazwa, p.google.place!.displayName?.text ?? ''].filter(Boolean);
         const m = matchOsm(names, points[i]!, elements);

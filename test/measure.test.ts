@@ -171,6 +171,28 @@ describe('OSM', () => {
     expect(matchOsm(['Lidl'], at, elements)).toBeNull();
   });
 
+  it('centrum handlowe ze środkiem 99 m dalej wygrywa z wypożyczalnią rowerów o tej samej nazwie (Westfield Mokotów)', () => {
+    const elements: OsmElement[] = [
+      { ...el(1, 'Westfield Mokotów', 0.00065, { amenity: 'bicycle_rental', opening_hours: '24/7' }) },
+      { type: 'way', id: 2, center: { lat: at.lat + 0.00089, lon: at.lon }, tags: { name: 'Westfield Mokotów', shop: 'mall', opening_hours: 'Mo-Sa 10:00-22:00; Su 10:00-21:00' } },
+    ];
+    expect(matchOsm(['Westfield Mokotów'], at, elements)?.element.id).toBe(2);
+  });
+
+  it('pomija linie komunikacyjne, ulice i obiekty ze środkiem dalej niż 300 m', () => {
+    const elements: OsmElement[] = [
+      { type: 'relation', id: 1, center: { lat: at.lat, lon: at.lon }, tags: { name: 'Bus 709: Piaseczno => Metro Wilanowska', type: 'route' } },
+      { type: 'way', id: 2, center: { lat: at.lat, lon: at.lon }, tags: { name: 'Przedsiębiorców', highway: 'service' } },
+      el(3, 'Piaseczno Outlet', 0.004),
+    ];
+    expect(matchOsm(['Bus Piaseczno', 'Przedsiębiorców 7 Piaseczno'], at, elements)).toBeNull();
+  });
+
+  it('wspólna nazwa miejscowości to za mało (Król Materacy Mysiadło ≠ Stacja Uzdatniania Wody Mysiadło)', () => {
+    const elements = [el(1, 'Stacja Uzdatniania Wody Mysiadło', 0.0008), el(2, 'Kler', 0.0004, { shop: 'furniture' })];
+    expect(matchOsm(['Materace i łóżka - Salon Król Materacy Mysiadło k. Warszawy'], at, elements)).toBeNull();
+  });
+
   it('zapytanie Overpass ma jeden blok na punkt', () => {
     expect(overpassQuery([at, at])).toBe(
       '[out:json][timeout:90];(nwr(around:75,52.150000,21.030000)[name];nwr(around:75,52.150000,21.030000)[name];);out tags center;',
