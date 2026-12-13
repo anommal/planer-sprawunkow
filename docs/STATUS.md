@@ -4,7 +4,7 @@ Bieżący etap: 1
 
 | Nr | Zadanie | Model | Checkpoint | Status |
 |---|---|---|---|---|
-| 1.1 | Plan etapu 1 | Opus 5.5 | tak | do zrobienia |
+| 1.1 | Plan etapu 1 | Opus 5.5 | tak | zrobione 2026-12-13 |
 | 1.2 | Szkielet projektu, rules.json, testy niedziel handlowych | Opus 5.5 | nie | do zrobienia |
 | 1.3 | Skrypt pomiarowy Google + OSM | Opus 5.5 | tak: klucz API | do zrobienia |
 | 1.4 | Pomiar i plik do weryfikacji | Opus 5.5 | tak: weryfikacja | do zrobienia |
@@ -30,3 +30,4 @@ Bieżący etap: 1
 
 ## Dziennik
 (Claude dopisuje tu datę i jedno zdanie po każdym zadaniu)
+- 2026-12-13 — 1.1: plan etapu 1 w docs/PLAN-ETAP-1.md zaakceptowany; próbka 53 miejsc, pomiar w grudniu, commity z adresem GitHub noreply.
