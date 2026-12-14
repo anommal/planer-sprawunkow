@@ -101,7 +101,7 @@ describe('Google: normalizacja godzin', () => {
 });
 
 describe('Google: klient', () => {
-  const KEY = 'AIzaTEST-not-a-real-key-000000000000000';
+  const KEY = 'fake-test-key-not-a-real-secret'; // celowo bez przedrostka „AIza”, żeby skaner sekretów GitHub nie zgłaszał alarmu
 
   function fakeFetch(responses: Array<{ status: number; body: unknown }>) {
     const calls: Array<{ url: string; init: Parameters<FetchFn>[1] }> = [];
